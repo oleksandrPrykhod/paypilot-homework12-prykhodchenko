@@ -24,10 +24,10 @@
 | --- | --- | --- |
 | Smoke: `docker compose run --rm eval --dry-run` на PR зелений | PR [#1](https://github.com/oleksandrPrykhod/paypilot-homework12-prykhodchenko/pull/1), job `daily`, крок `Smoke check (--dry-run)`; секретів у репозиторії ще не було (стенд у CI піднято з `LLM_PROVIDER=mock`) | так |
 | Що надрукував `--dry-run` (кейсів / викликів) | `SET l03  GATE daily  set_hash 473130ffc685` · 36 кейсів `l03` (усі daily), 36 викликів агента, 0 судді · `unit-тести L11: manual — 8, generated — 29` (мої тести з ДЗ10 через `L11_REPO`) · «нічого не викликано» | — |
-| Секрет провайдера (`OPENROUTER_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) додано в репозиторій | — | так / ні |
-| Повний daily-прогін `SET=l03 GATE=daily` зелений, код 0 | <посилання на запуск> | так / ні |
-| На кроці запуску контуру немає `continue-on-error` і `\|\| true` | <рядок YAML> | так / ні |
-| У daily-job'і немає кейсів із `runs: 5` чи `assertion: judge` | <як перевірили: вивід `--dry-run` або `sets/l03.jsonl`> | так / ні |
+| Секрет провайдера (`OPENROUTER_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) додано в репозиторій | `ANTHROPIC_API_KEY` у Repository secrets (Settings → Secrets and variables → Actions); bootstrap піднімає стенд у CI з `LLM_PROVIDER=anthropic`, `LLM_MODEL=claude-haiku-5-5` — як локально | так |
+| Повний daily-прогін `SET=l03 GATE=daily` зелений, код 0 | [запуск 47843660637](https://github.com/oleksandrPrykhod/paypilot-homework12-prykhodchenko/actions/runs/47843660637), PR #1: 36/36 passed, `exit_code 0` у записі `run-20261207T143554Z.json` | так |
+| На кроці запуску контуру немає `continue-on-error` і `\|\| true` | `run: docker compose run --rm -e SET -e GATE -e PROFILE -e DEFECTS eval` (пошук `continue-on-error` / `\|\| true` у `eval-gate.yml` нічого не знаходить) | так |
+| У daily-job'і немає кейсів із `runs: 5` чи `assertion: judge` | вивід `--dry-run` у CI: `l03 36 кейсів · daily 36 · release 0 · агент 36 · суддя 0`; у записі `judge_model: not-used` | так |
 | PR `ci/eval-gate` змерджено в `main` перед кроком 4 | <посилання> | так / ні |
 
 **Блок `env` daily-job'а:**
@@ -39,7 +39,7 @@ env:
   DEFECTS: ""
 ```
 
-**Якщо job був червоним без червоних кейсів — що виправили:** <змінна / секрет / залежність>
+**Якщо job був червоним без червоних кейсів — що виправили:** не було — smoke і daily зелені з першого запуску. Окремо: щоб CI ганяв мої unit-тести L11, а не референсні з кіта, у workflow додано `L11_REPO` (мій репозиторій ДЗ10); без цього bootstrap клонує `sergeytkachenko/paypilot-l11-eval`.
 
 ---
 
@@ -49,18 +49,18 @@ env:
 
 | Поле | Локальний прогін | CI-прогін | Збігається? |
 | --- | --- | --- | --- |
-| Файл запису | `reports/run-<…>.json` | артефакт `eval-report` | — |
-| `prompt_version` | <…> | <…> | має збігатися |
-| `set_hash` | <…> | <…> | має збігатися |
-| `profile` | <…> | <…> | має збігатися |
-| `judge_model` | `not-used` | `not-used` | має збігатися |
-| `rubric_version` | `rubric.v1` | `rubric.v1` | має збігатися |
-| `elapsed` | <…> | <…> | має право відрізнятися |
-| passed / failed | <…> | <…> | збігаються, якщо `set_hash` однаковий |
+| Файл запису | `reports/run-20261207T141325Z.json` | артефакт `eval-report` → `run-20261207T143554Z.json` ([запуск 47843660637](https://github.com/oleksandrPrykhod/paypilot-homework12-prykhodchenko/actions/runs/47843660637)) | — |
+| `prompt_version` | `base.v1` | `base.v1` | так |
+| `set_hash` | `473130ffc685` | `473130ffc685` | так |
+| `profile` | `clean` | `clean` | так |
+| `judge_model` | `not-used` | `not-used` | так |
+| `rubric_version` | `rubric.v1` | `rubric.v1` | так |
+| `elapsed` | 162.5 с | 132.4 с | ні — має право відрізнятися |
+| passed / failed | 36 / 0, `exit_code 0` | 36 / 0, `exit_code 0` | так; жоден кейс не змінив вердикт |
 
-**Яке поле відрізнилося і чому (одне речення):** <…>
+**Яке поле відрізнилося і чому (одне речення):** лише `elapsed` (162.5 с локально проти 132.4 с у CI) — це наслідок прогону, а не умова: інша машина й мережа до API; токени 282 254 проти 280 389 і вартість $0.0152 проти $0.0157 теж трохи різні, бо агент імовірнісний. Блок `unit_tests` однаковий: manual 8 passed, generated 29 passed, обидва `exit_code 0`.
 
-**Якщо `set_hash` і `prompt_version` збігаються, а результат ні — що знайшли в середовищі:** <…>
+**Якщо `set_hash` і `prompt_version` збігаються, а результат ні — що знайшли в середовищі:** результат збігся (36/0), розбіжностей середовища немає.
 
 ---
 
