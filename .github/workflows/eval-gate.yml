@@ -48,9 +48,8 @@ jobs:
       - name: Smoke check (--dry-run)
         run: docker compose run --rm eval --dry-run
 
-      # Крок 1 (L13): лише smoke без секретів; повний прогін вмикається на кроці 2
-      # - name: Run eval gate (daily)
-      #   run: docker compose run --rm -e SET -e GATE -e PROFILE -e DEFECTS eval
+      - name: Run eval gate (daily)
+        run: docker compose run --rm -e SET -e GATE -e PROFILE -e DEFECTS eval
 
       - name: Upload eval report
         if: always()

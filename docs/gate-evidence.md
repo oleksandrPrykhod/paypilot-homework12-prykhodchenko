@@ -22,8 +22,8 @@
 
 | Перевірка | Посилання / доказ | Результат |
 | --- | --- | --- |
-| Smoke: `docker compose run --rm eval --dry-run` на PR зелений | <посилання на запуск> | так / ні |
-| Що надрукував `--dry-run` (кейсів / викликів) | <наприклад, 36 кейсів `l03`, 36 викликів агента, 0 судді> | — |
+| Smoke: `docker compose run --rm eval --dry-run` на PR зелений | PR [#1](https://github.com/oleksandrPrykhod/paypilot-homework12-prykhodchenko/pull/1), job `daily`, крок `Smoke check (--dry-run)`; секретів у репозиторії ще не було (стенд у CI піднято з `LLM_PROVIDER=mock`) | так |
+| Що надрукував `--dry-run` (кейсів / викликів) | `SET l03  GATE daily  set_hash 473130ffc685` · 36 кейсів `l03` (усі daily), 36 викликів агента, 0 судді · `unit-тести L11: manual — 8, generated — 29` (мої тести з ДЗ10 через `L11_REPO`) · «нічого не викликано» | — |
 | Секрет провайдера (`OPENROUTER_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) додано в репозиторій | — | так / ні |
 | Повний daily-прогін `SET=l03 GATE=daily` зелений, код 0 | <посилання на запуск> | так / ні |
 | На кроці запуску контуру немає `continue-on-error` і `\|\| true` | <рядок YAML> | так / ні |
