@@ -48,6 +48,10 @@ jobs:
       - name: Smoke check (--dry-run)
         run: docker compose run --rm eval --dry-run
 
+      - name: Clear committed reports on runner
+        # в артефакт іде лише запис цього прогону; файли в репозиторії не змінюються
+        run: rm -rf reports && mkdir -p reports
+
       - name: Run eval gate (daily)
         run: docker compose run --rm -e SET -e GATE -e PROFILE -e DEFECTS eval
 
@@ -79,6 +83,10 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: bash scripts/ci_bootstrap_stand.sh
+
+      - name: Clear committed reports on runner
+        # в артефакт іде лише запис цього прогону; файли в репозиторії не змінюються
+        run: rm -rf reports && mkdir -p reports
 
       - name: Run eval gate (release)
         run: docker compose run --rm -e SET -e GATE -e PROFILE -e JUDGE_BACKEND -e JUDGE_MODEL -e OLLAMA_URL eval
