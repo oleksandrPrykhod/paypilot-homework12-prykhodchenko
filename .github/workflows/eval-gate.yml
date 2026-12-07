@@ -23,6 +23,8 @@ concurrency:
 env:
   CLOCK_OVERRIDE: "2026-09-15T10:00:00Z"
   SET: l03
+  # unit-тести L11 — мої (ДЗ10), а не референсні з кіта
+  L11_REPO: https://github.com/oleksandrPrykhod/paypilot-homework10-prykhodchenko.git
 
 jobs:
   daily:
