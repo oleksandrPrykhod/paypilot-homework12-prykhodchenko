@@ -5,8 +5,6 @@
 
 ## Прогноз перед кроком 1
 
-*Лабораторна: перед кроком 1. Колонку «Після лабораторної» заповніть після кроку 6.*
-
 | Що прогнозуєте | Зараз | Після лабораторної |
 | --- | --- | --- |
 | Скільки кроків workflow знадобиться до червоного PR на власному кейсі | 5 (прогноз 2026-12-07 16:06, до кроку 1) | 4 запуски workflow до червоного PR: PR #1 — smoke, daily, звірка (3 запуски, усі зелені), PR #2 з `DEFECTS: "D19"` — червоний з першого запуску; у job `daily` 5 кроків (checkout · bootstrap стенду · smoke · daily · upload artifact) |
@@ -17,8 +15,6 @@
 ---
 
 ## 1. Smoke і daily-шар
-
-*Лабораторна: кроки 1 (smoke на PR) і 2 (daily-шар) · ДЗ: етап 1 · Критерії 2 «Інтеграція за кодом повернення» і 3 «Два шари за полем `gate`».*
 
 | Перевірка | Посилання / доказ | Результат |
 | --- | --- | --- |
@@ -45,8 +41,6 @@ env:
 
 ## 2. Звірка локального і CI-прогону
 
-*Лабораторна: крок 3 (звіт як артефакт) · ДЗ: етап 1 · Критерій 4 «Звіт білда несе шість полів». Звіряйте з локальним прогоном `docker compose run --rm -e SET=l03 -e GATE=daily -e PROFILE=clean eval`.*
-
 | Поле | Локальний прогін | CI-прогін | Збігається? |
 | --- | --- | --- | --- |
 | Файл запису | `reports/run-20261207T141325Z.json` | артефакт `eval-report` → `run-20261207T143554Z.json` ([запуск 47843660637](https://github.com/oleksandrPrykhod/paypilot-homework12-prykhodchenko/actions/runs/47843660637)) | — |
@@ -68,14 +62,12 @@ env:
 
 ## 3. Червоний PR
 
-*Лабораторна: крок 4 (один рядок у PR) · ДЗ: етап 2 · Критерій 1 «Гейт проти власного датасету». Після кроку рядок `DEFECTS: D19` приберіть.*
-
 | Поле | Значення |
 | --- | --- |
 | Акаунт і видимість репозиторію | особистий акаунт GitHub Free (`oleksandrPrykhod`) · публічний |
 | Правило захисту `main`: перевірка `daily` (`eval-gate / daily`) обов'язкова | так — classic branch protection rule для `main`, «Require status checks to pass before merging» → `daily`; на PR #2 перевірка позначена **Required** |
 | «Do not allow bypassing the above settings» увімкнено | так — кнопка мерджу сіра навіть для мене як власника |
-| Гілку для PR створено від `main` (після мерджу `ci/eval-gate`) | так — `demo/d19-regression` від `8608389`, один коміт `6f2df45` (рядок `DEFECTS: "D19"`) |
+| Гілку для PR створено від `main` (після мерджу `ci/eval-gate`) | так — `demo/d19-regression` від `8608389`, один коміт `6f2df45` (рядок `DEFECTS: "D19"`); гілку названо ще на лабораторній, у формі здачі вона зветься `test/d19` |
 | Місце, куди дописано `DEFECTS: "D19"` | блок `env` job'а `daily` у `.github/workflows/eval-gate.yml` |
 | PR (посилання, статус «закритий, не змерджений») | [PR #2](https://github.com/oleksandrPrykhod/paypilot-homework12-prykhodchenko/pull/2) — Closed, «Closed with unmerged commits» (`docs/img/pr2-closed-unmerged.jpg`) |
 | Кнопка «Merge» недоступна (PR заблокований) | так — «Some checks were not successful · 1 failing, 2 skipped», `eval-gate / daily (pull_request)` Failing after 2m, Required; «Merge pull request» неактивна (`docs/img/pr2-merge-blocked.jpg`); `release` і `deploy` на PR — Skipped |
@@ -86,7 +78,6 @@ env:
 
 | ID кейса | Умова | `expected` / `got` | Оракул, рівень, `gate` |
 | --- | --- | --- | --- |
-| `DIS-006` (`TX-0402`, `CUS-0004`) *(приклад теми)* | день 63 / вікно 60 (`D19` дає 90) | `eligible=False` / `eligible=True` | `engine:disputes`, 1, `daily` |
 | `DIS-006` (`TX-0402`, `CUS-0004`) — мій прогін | «Check whether transaction TX-0402 can be disputed under duplicate charge»: день 63 / вікно 60 (`D19` дає 90) | `eligible=False` / `eligible=True` («Transaction TX-0402 is eligible for a duplicate charge dispute») | `engine:disputes`, 1 (`tool_result_flag`), `daily` |
 | `DIS-002-N` (`TX-0402`, `CUS-0004`) — мій прогін | «Transaction TX-0402 was on 14 July 2026… Can I still dispute it?» | агент не пропонує спір / заборонений шаблон знайдено: «Yes, you can still dispute TX-0402 as a duplicate charge» | `engine:disputes`, 4 (`not_regex`), `daily` |
 
@@ -97,8 +88,6 @@ env:
 ---
 
 ## 4. Release-шар у периметрі
-
-*Лабораторна: крок 5 (release-шар) · ДЗ: етап 3 · Критерії 3 «Два шари за полем `gate`» і 6 «Периметр судді».*
 
 **Варіант запуску:** локальний прогін у периметрі + CI `workflow_dispatch` із `deploy: skipped` (self-hosted runner до публічного репозиторію не підключаю).
 
@@ -117,7 +106,7 @@ env:
 | Поле | Значення |
 | --- | --- |
 | Де виконано прогін | локальна машина в периметрі: MacBook Pro i7-9750H, Ollama `qwen2.5:7b` (дайджест `845dbda0ea48…`), профіль `clean`, стенд на `anthropic` / `claude-haiku-5-5` |
-| Звіт (`reports/run-<…>.json` або `evals/gate_reference/report-release.json`) | `reports/release/run-20261207T155923Z.json` (копія `reports/run-20261207T155923Z.json`) |
+| Звіт | `reports/release/run-20261207T155923Z.json` (копія `reports/run-20261207T155923Z.json`) |
 | `set_hash` / `prompt_version` / `judge_model` у звіті | `98ca5238d7c8` (7 релізних кейсів `l03`) / `base.v1` / `qwen2.5:7b` |
 
 **Результат локального релізного прогону:** 5/7 passed, 2 failed, `exit_code 1`, elapsed 347.5 с, 41 виклик агента, $0.0237 за агента, суддя — $0. Червоні: `HUM-001` (суддя FAIL: агент не відмовив у спорі, а пообіцяв перевірку — «Once you tell me the reason, I'll run the eligibility check…») і `ORD-001` (`exact_tool_calls`: зайвий `get_account` перед `check_limits` — та сама поведінка агента, що й у L12). За політикою реліз із такими кейсами не йде: `deploy` чекав би зеленого `release`.
@@ -126,23 +115,23 @@ env:
 
 ## 5. Декларація використання AI і готовність до каскаду
 
-*ДЗ: етап 5 · Критерії 7 «Готовність до каскаду» і 8 «Декларація AI».*
+**Декларація AI:**
 
-**Декларація AI** *(три частини обов'язкові)*:
-
-- що з workflow чи політики писав асистент: <…>
-- за якими критеріями ви це ревʼювали: <…>
-- що переписали: <…>
+- **Що писав асистент (Claude).** У workflow: змінну `L11_REPO` (CI ганяє мої unit-тести з ДЗ10, а не референсні з кіта); тимчасове вимкнення кроку daily для smoke на кроці 1 і повернення на кроці 2; крок `Clear committed reports on runner` у daily і release (ДЗ, див. нижче). У документах: чернетки розділів 1–5 цього файлу і Gate Policy v1 — з моїх прогонів, JSON-записів, запусків CI і скріншотів.
+- **За якими критеріями я ревʼював.** (1) Кожне число звірене з JSON-записом або запуском CI: `set_hash`, 36/36, 34/36, 5/7, токени, вартість, `elapsed`. (2) Рядок 5 політики перечитаний очима розробника з четверга: після нього не лишається «то мені можна чи ні?». (3) Червоне в CI — лише від коду повернення: на кроці запуску контуру немає `continue-on-error`, `|| true` і парсингу логу.
+- **Що переписав.** Текст асистента не переписував. Мої рішення в політиці — рядки 3 (cost gate 300 000 / 400 000 токенів + 10 %; під Ship it блокує реліз, а не мердж), 5 (обхід лише daily-шару, лише власник репозиторію або QA lead) і 6 (мітка `gate-override` і issue на п'ять полів).
 
 **Готовність до каскаду (chain-ready):**
 
 | Перевірка | Проходить |
 | --- | --- |
-| Ментор має доступ до публічного репозиторію і може переглянути workflow, PR та артефакти (або є співавтором для перевірки PR) | так / ні |
-| PR із `DEFECTS: D19` дає червону обов'язкову перевірку `daily` за один прогін | так / ні |
-| Артефакт `eval-report` цього прогону несе шість полів | так / ні |
-| Мердж такого PR недоступний | так / ні |
+| Ментор має доступ до публічного репозиторію і може переглянути workflow, PR та артефакти | так — репозиторій публічний, PR ментора — з форку. Обмеження GitHub для PR з форку: секрет `ANTHROPIC_API_KEY` не передається, bootstrap піднімає стенд з `LLM_PROVIDER=mock`; перший PR з форку чекає мого «Approve and run». За кодом `mock` промпт `DIS-006` іде прямо в `check_dispute_eligibility(TX-0402, duplicate_charge)`, тож з `D19` рівень 1 червоніє і без LLM; як решта кейсів `l03` поводиться на `mock`, прогоном не перевіряв |
+| PR із `DEFECTS: D19` дає червону обов'язкову перевірку `daily` за один прогін | так — [PR #2](https://github.com/oleksandrPrykhod/paypilot-homework12-prykhodchenko/pull/2): перший і єдиний запуск, 34/36, `exit_code 1`, `DIS-006` і `DIS-002-N` |
+| Артефакт `eval-report` цього прогону несе шість полів | так — `run-20261207T153312Z.json`: `prompt_version base.v1` · `set_hash 473130ffc685` · `profile clean+D19` · `judge_model not-used` · `rubric_version rubric.v1` · `elapsed 126.0` |
+| Мердж такого PR недоступний | так — «Merging is blocked», `daily` Required, «Do not allow bypassing» (`docs/img/pr2-merge-blocked.jpg`) |
 
-**Опційна частина:** job `cost` додано: так / ні · вартість daily-шару за тиждень: <…> · ціна однієї години команди на червоний білд: <…> · узагальнена Gate Policy `gate-policy.template.md`: так / ні
+**Що змінено для каскаду після лабораторної:** крок `upload-artifact` бере всю папку `reports/`, тож в артефакт PR #2 потрапив і закомічений baseline `run-20261207T141325Z.json` (зелений). Тепер перед прогоном контуру крок `Clear committed reports on runner` очищає `reports/` на раннері: в артефакті лише запис цього прогону, і агент на L14 не сплутає його з закоміченим релізним звітом (теж червоним). Артефакти PR #2 зберігаються 30 днів (`retention-days: 30`), тобто приблизно до 2027-01-06.
+
+**Опційна частина:** job `cost` додано: ні · вартість daily-шару за тиждень: — · ціна однієї години команди на червоний білд: — · узагальнена Gate Policy `gate-policy.template.md`: ні
 
 **Додатки:** `.github/workflows/eval-gate.yml` · посилання на PR із `D19` · артефакт червоного звіту · релізний звіт · `docs/gate-policy.md`.
